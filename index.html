@@ -1,0 +1,379 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bientôt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Fraunces:opsz,wght@9..144,300;9..144,500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #fbf6ef;
+    --ink-soft: rgba(251, 246, 239, 0.72);
+    --shade: 18, 10, 14;
+    --fallback-a: #3a1d2e;
+    --fallback-b: #c2704f;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "DM Sans", system-ui, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--fallback-a), var(--fallback-b));
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- Background photo + slow Ken Burns drift --- */
+  .photo {
+    position: fixed; inset: 0;
+    background-size: cover;
+    background-position: center;
+    transform: scale(1.04) translate(0, 0);
+    animation: kenburns 36s ease-in-out infinite alternate;
+    will-change: transform;
+  }
+  @keyframes kenburns {
+    0%   { transform: scale(1.04) translate(-1.5%, -1%); }
+    100% { transform: scale(1.11) translate(1.5%, 1.2%); }
+  }
+
+  /* --- Dark overlay for text readability on any photo --- */
+  .veil {
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 75% 60% at 50% 46%, rgba(var(--shade), 0.52) 0%, rgba(var(--shade), 0.18) 100%),
+      linear-gradient(to top, rgba(var(--shade), 0.82) 0%, rgba(var(--shade), 0.28) 42%, rgba(var(--shade), 0.20) 100%),
+      linear-gradient(to bottom, rgba(var(--shade), 0.50) 0%, transparent 28%);
+  }
+
+  /* --- Soft bokeh particles --- */
+  .bokeh {
+    position: fixed; inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .bokeh span {
+    position: absolute;
+    bottom: -12vh;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 32%, rgba(255, 244, 228, 0.70), rgba(255, 210, 170, 0.06));
+    opacity: 0;
+    animation: rise linear infinite;
+    will-change: transform, opacity;
+  }
+  .bokeh span:nth-child(1) { left: 8%;  width: 18px; height: 18px; animation-duration: 18s; animation-delay: 0s;  }
+  .bokeh span:nth-child(2) { left: 22%; width: 10px; height: 10px; animation-duration: 24s; animation-delay: 4s;  }
+  .bokeh span:nth-child(3) { left: 38%; width: 26px; height: 26px; animation-duration: 28s; animation-delay: 9s;  }
+  .bokeh span:nth-child(4) { left: 55%; width: 12px; height: 12px; animation-duration: 20s; animation-delay: 2s;  }
+  .bokeh span:nth-child(5) { left: 68%; width: 22px; height: 22px; animation-duration: 26s; animation-delay: 12s; }
+  .bokeh span:nth-child(6) { left: 80%; width: 14px; height: 14px; animation-duration: 22s; animation-delay: 6s;  }
+  .bokeh span:nth-child(7) { left: 92%; width: 20px; height: 20px; animation-duration: 30s; animation-delay: 15s; }
+  @keyframes rise {
+    0%   { transform: translateY(0) translateX(0) scale(1);    opacity: 0; }
+    10%  { opacity: 0.28; }
+    50%  { transform: translateY(-55vh) translateX(14px) scale(1.05); opacity: 0.22; }
+    90%  { opacity: 0.10; }
+    100% { transform: translateY(-115vh) translateX(-10px) scale(0.95); opacity: 0; }
+  }
+
+  /* --- Layout: centered content + bottom sentence --- */
+  main {
+    position: relative; z-index: 2;
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: max(28px, env(safe-area-inset-top)) clamp(20px, 5vw, 72px) max(88px, calc(env(safe-area-inset-bottom) + 72px));
+  }
+
+  /* Orchestrated entrance: countdown first, bottom sentence a moment later */
+  .center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    animation: enter 1s ease-out both;
+  }
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 300;
+    font-size: clamp(1.05rem, 2.8vw, 1.7rem);
+    line-height: 1.3;
+    letter-spacing: 0.01em;
+    color: var(--ink-soft);
+    margin-bottom: clamp(20px, 4vh, 40px);
+    max-width: 28ch;
+  }
+
+  /* Countdown grid: 4 across, 2x2 on small screens */
+  .count {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, auto));
+    gap: clamp(16px, 4vw, 56px);
+    justify-items: center;
+    align-items: start;
+  }
+  .unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2.6ch;
+  }
+  .num {
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(3.2rem, 13vw, 8.8rem);
+    line-height: 0.95;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    text-shadow: 0 4px 30px rgba(0,0,0,0.25);
+    display: block;
+  }
+  /* Soft tick transition when a digit changes */
+  .num.tick {
+    animation: tick 0.38s ease-out;
+  }
+  @keyframes tick {
+    0%   { opacity: 0.25; transform: translateY(-0.18em); }
+    100% { opacity: 1;    transform: translateY(0); }
+  }
+
+  .label {
+    margin-top: 10px;
+    font-size: clamp(0.72rem, 1.6vw, 0.98rem);
+    letter-spacing: 0.14em;
+    text-transform: lowercase;
+    color: var(--ink-soft);
+  }
+
+  /* Tiny, slow breathing glow on the seconds unit */
+  .breath {
+    display: inline-block;
+    animation: breathe 4.5s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { filter: drop-shadow(0 0 0px rgba(255, 235, 210, 0)); }
+    50%      { filter: drop-shadow(0 0 14px rgba(255, 235, 210, 0.45)) drop-shadow(0 0 32px rgba(255, 210, 170, 0.18)); }
+  }
+
+  .note {
+    margin-top: clamp(20px, 3.5vh, 36px);
+    color: var(--ink-soft);
+    font-size: clamp(0.9rem, 1.8vw, 1.05rem);
+    min-height: 1.4em;
+    max-width: 32ch;
+  }
+
+  /* Arrived state */
+  .arrived .count { display: none; }
+  .done {
+    display: none;
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(2.4rem, 10vw, 6.5rem);
+    line-height: 1.05;
+    max-width: 14ch;
+  }
+  .arrived .done { display: block; }
+
+  /* Bottom sentence */
+  .bottom-line {
+    position: fixed;
+    left: 0; right: 0;
+    bottom: max(22px, env(safe-area-inset-bottom));
+    z-index: 2;
+    padding: 0 clamp(20px, 5vw, 72px);
+    text-align: center;
+    font-size: clamp(0.78rem, 1.7vw, 0.98rem);
+    line-height: 1.6;
+    color: rgba(251, 246, 239, 0.68);
+    letter-spacing: 0.01em;
+    animation: enter 1s ease-out 0.45s both;
+  }
+  .arrived .bottom-line { display: none; }
+
+  /* Small screens: 2x2 grid so numbers stay readable */
+  @media (max-width: 480px) {
+    .count {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px clamp(24px, 8vw, 48px);
+      width: min(100%, 340px);
+    }
+    .num {
+      font-size: clamp(3.4rem, 16vw, 5.2rem);
+    }
+  }
+
+  /* Respect reduced-motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    .photo { animation: none; transform: scale(1.04); }
+    .bokeh span { animation: none; display: none; }
+    .center, .bottom-line { animation: none; opacity: 1; transform: none; }
+    .num.tick { animation: none; }
+    .breath { animation: none; filter: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="photo" id="photo" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="bokeh" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <main id="root">
+    <div class="center">
+      <h1 id="title"></h1>
+      <section aria-label="Countdown">
+        <div class="count" aria-live="off">
+          <div class="unit">
+            <span class="num" id="d">00</span>
+            <span class="label" id="ld">jours</span>
+          </div>
+          <div class="unit">
+            <span class="num" id="h">00</span>
+            <span class="label" id="lh">heures</span>
+          </div>
+          <div class="unit">
+            <span class="num" id="m">00</span>
+            <span class="label" id="lm">minutes</span>
+          </div>
+          <div class="unit unit-seconds">
+            <span class="breath"><span class="num" id="s">00</span></span>
+            <span class="label" id="ls">secondes</span>
+          </div>
+        </div>
+        <p class="done" id="done"></p>
+      </section>
+      <p class="note" id="note"></p>
+    </div>
+  </main>
+
+  <p class="bottom-line" id="bottom"></p>
+
+<script>
+  // ====== SETTINGS: edit these lines ======
+  const CONFIG = {
+    date:   "2026-12-13T13:30:00",       // Date & time of the reunion (visitor's local time)
+    title:  "Till I see you again",
+    note:   "I ...",
+    done:   "It's Time. I am waiting for You",
+    photo:  "photo.jpg",                  // Put the photo in the same folder with this name
+    // Bottom sentence template. Use {minutes} and {hours} as placeholders.
+    // {minutes} becomes the total remaining minutes (with thousands separator + unit).
+    // {hours} becomes the total remaining hours (1 decimal + unit).
+    bottom: "That means that we are meeting in {minutes}, equivalent to {hours}."
+  };
+  // ========================================
+
+  // URL overrides, e.g. ?date=2027-01-15T10:00&title=Coucou
+  const q = new URLSearchParams(location.search);
+  const cfg = {
+    date:   q.get("date")   || CONFIG.date,
+    title:  q.get("title")  || CONFIG.title,
+    note:   q.get("note")   || CONFIG.note,
+    done:   q.get("done")   || CONFIG.done,
+    photo:  q.get("photo")  || CONFIG.photo,
+    bottom: q.get("bottom") || CONFIG.bottom
+  };
+
+  // Apply static content
+  document.getElementById("title").textContent = cfg.title;
+  document.getElementById("note").textContent = cfg.note;
+  document.getElementById("done").textContent = cfg.done;
+  document.title = cfg.title;
+  if (cfg.photo) {
+    document.getElementById("photo").style.backgroundImage = 'url("' + cfg.photo.replace(/"/g, '\\"') + '")';
+  }
+
+  const target = new Date(cfg.date).getTime();
+  const el = (id) => document.getElementById(id);
+  const pad = (n) => String(n).padStart(2, "0");
+  const fmtInt = (n) => n.toLocaleString("en-US"); // thousands separators, e.g. 12,480
+
+  let initialized = false;
+
+  // Update a number only when it changed, and trigger a soft tick animation.
+  // Skip the animation on the initial render so the page entrance stays clean.
+  function setNum(id, value) {
+    const node = el(id);
+    const next = String(value);
+    if (node.textContent === next) return;
+    node.textContent = next;
+    if (!initialized) return;
+    // Restart the tick animation (skipped automatically under reduced motion via CSS).
+    node.classList.remove("tick");
+    // Force reflow so the animation can replay.
+    void node.offsetWidth;
+    node.classList.add("tick");
+  }
+
+  function plural(n, singular, pluralForm) {
+    return n === 1 ? singular : pluralForm;
+  }
+
+  function renderBottom(totalMs) {
+    const totalMinutes = Math.floor(totalMs / 60000);
+    const totalHours = totalMs / 3600000;
+    const hoursRounded = Math.round(totalHours * 10) / 10; // 1 decimal
+    // Show "1.0" style with one decimal as requested (e.g. 208.0)
+    const hoursStr = hoursRounded.toLocaleString("en-US", {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1
+    });
+
+    const minutesLabel = fmtInt(totalMinutes) + " " + plural(totalMinutes, "minute", "minutes");
+    // For the hour unit, treat the numeric value of 1.0 as singular.
+    const hourUnit = (hoursRounded === 1) ? "hour" : "hours";
+    const hoursLabel = hoursStr + " " + hourUnit;
+
+    const text = cfg.bottom
+      .replace("{minutes}", minutesLabel)
+      .replace("{hours}", hoursLabel);
+    el("bottom").textContent = text;
+  }
+
+  function tick() {
+    const diff = target - Date.now();
+    if (isNaN(target) || diff <= 0) {
+      document.getElementById("root").classList.add("arrived");
+      // Hide note and bottom sentence in the arrived state.
+      el("note").textContent = "";
+      el("bottom").textContent = "";
+      return false;
+    }
+
+    const totalSeconds = Math.floor(diff / 1000);
+    const days = Math.floor(totalSeconds / 86400);
+    const hours = Math.floor((totalSeconds % 86400) / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    setNum("d", pad(days));
+    setNum("h", pad(hours));
+    setNum("m", pad(minutes));
+    setNum("s", pad(seconds));
+
+    renderBottom(diff);
+    return true;
+  }
+
+  // Initial render, then update every second.
+  if (tick()) {
+    initialized = true;
+    const timer = setInterval(function () {
+      if (!tick()) clearInterval(timer);
+    }, 1000);
+  }
+</script>
+</body>
+</html>
